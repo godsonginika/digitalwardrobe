@@ -87,7 +87,7 @@ W.parseSchedule = (text, replaceLocked) => {
 /* What to paste into Gemini so it answers with names that match */
 W.brief = month => {
   const days = W.monthDays(month), last = days.at(-1), first = days.find(k => k >= W.today()) || days[0];
-  return `Plan my outfits for every day from ${first} to ${last}. Use only these items, and copy each name exactly, without the notes after the | sign. Use at most one bold piece in an outfit, and don't mix two strong colours. Prefer sharper combinations for office and church.\n\n`
+  return `Plan my outfits for every day from ${first} to ${last}. Use only these items, and copy each name exactly, without the notes after the | sign. Use at most one bold piece in an outfit, and don't mix two strong colours. Use every item about equally often, casual and dressy alike.\n\n`
     + SLOTS.map(c => `${CATS[c]}:\n${W.items(c).map(W.meta).map(i => `- ${i.name} | ${i.formality}, ${[i.primary_color, i.accent_color].filter(Boolean).join(' and ')}, ${i.statement}`).join('\n')}`).join('\n\n')
     + `\n\nReply with only a JSON array in this format:\n[{"date": "${first}", "top": "...", "bottom": "...", "shoes": "..."}]`;
 };

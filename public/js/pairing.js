@@ -1,7 +1,7 @@
-/* Occasion filters and pairing rules. Pure functions, no DOM code.
-   Two guardrails are hard: at most one bold piece, and at most one colour
-   family beyond the neutrals. Everything else, sporty pieces and occasion tags
-   included, only moves an outfit up or down the ranking. */
+/* Pairing rules. Pure functions, no DOM code.
+   Every item gets an equal turn, for every occasion. Two guardrails are hard: at most
+   one bold piece, and at most one colour family beyond the neutrals. Matching styles is
+   only a tie-breaker. Un-ticking an occasion on an item keeps it out unless nothing else fits. */
 {
 const s = W.state, SLOTS = W.SLOTS;
 const OCCASIONS = W.OCCASIONS = { office: 'Office', church: 'Church', impromptu: 'Impromptu' };
@@ -14,18 +14,6 @@ const COLORS = W.COLORS = {
   blue: ['#4f83c9', 'blue'], green: ['#2f7a52', 'green'], red: ['#cf3a34', 'warm'], burgundy: ['#7a2338', 'warm'], orange: ['#e07b2e', 'warm'], yellow: ['#e6bd3c', 'warm'],
   pink: ['#e08fae', 'pink'], purple: ['#7a56a8', 'purple'],
 };
-/* aim: how dressed up the occasion is on the FORMALITY scale (0 sporty to 3 formal).
-   One piece a step off the aim costs nothing, so no single garment always wins.
-   pull: how strongly it matters beyond that. mix: cost of pieces 0, 1, 2 or 3 steps apart. */
-const SETTINGS = {
-  office: { tag: 12, aim: 2, pull: 14, mix: [0, 0, 13, 27] },
-  church: { tag: 12, aim: 3, pull: 16, mix: [0, 2, 14, 30] },
-  impromptu: { tag: 8, aim: 1, pull: 9, mix: [0, 0, 6, 14] },
-};
-/* Settles ties the same way every time, but differently from day to day */
-const tie = text => { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return ((h ^ h >>> 13) >>> 0) / 4294967296 * 4; };
-const RECENT = { top: 7, bottom: 4, shoes: 1.5 }, WINDOW = 7;
-
 /* Nothing is typed in: colour is read from the photo, the rest from the file name */
 const KINDS = [
   ['sporty', /jersey|jogger|track|sport|gym|running|trainer|football|\bshorts?\b/i],
@@ -77,79 +65,59 @@ const clashes = trio => {
 };
 W.check = o => { const trio = SLOTS.map(c => W.item(o[c])); return trio.every(Boolean) ? clashes(trio.map(W.meta)) : []; };
 
-/* Penalty for items planned or worn close to the day being dressed */
-const recency = day => {
-  const out = {};
-  for (let g = -WINDOW; g <= WINDOW; g++) {
-    const d = g && s.days[W.shift(day, g)]; if (!d) continue;
-    for (const c of SLOTS) { const id = W.piece(d, c)?.id; if (id) out[id] = Math.max(out[id] || 0, RECENT[c] * (WINDOW + 1 - Math.abs(g)) / WINDOW); }
-  }
-  return out;
-};
-const score = (trio, occasion, recent, day) => {
-  const set = SETTINGS[occasion], lv = trio.map(i => FORMALITY.indexOf(i.formality)), n = trio.length;
-  const spread = Math.max(...lv) - Math.min(...lv), avg = lv.reduce((a, b) => a + b) / n;
-  let v = 50 - set.pull * Math.max(0, Math.abs(avg - set.aim) - .35) - set.mix[spread];
-  if (trio[0].primary_color === trio[1].primary_color) v -= 6; // top and bottom should stand apart
-  for (const i of trio) v += (i.occasions?.includes(occasion) ? set.tag : 0) - (recent[i.id] || 0) + tie(occasion + day + i.id);
-  if (!trio.some(i => !COLORS[i.primary_color][1] || earth(i))) v -= 8; // no neutral to anchor it
-  if (trio.filter(earth).length > 1) v += 2;                            // warm tones echo each other
-  return v;
-};
-/* The first idea takes its bottom, top and shoes in turn, so no all-rounder leads
-   every day. Only pieces scoring close to the best join in, and styles alternate. */
-const NEAR = 9;
+/* Same input, same answer: a fixed shuffle of the wardrobe */
+const shuffle = text => { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
 const dayNumber = k => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
-const APART = { top: 5, bottom: 2, shoes: 1 }; // days before a piece may lead again
-const inTurn = (pairs, slot, count, day) => {
-  const used = new Set();
-  for (let g = -APART[SLOTS[slot]]; g <= APART[SLOTS[slot]]; g++) { const d = g && s.days[W.shift(day, g)], id = d && W.piece(d, SLOTS[slot])?.id; if (id) used.add(id); }
-  const best = new Map(), groups = {}, turn = [];
-  for (const p of pairs) { const i = p.trio[slot]; if (!best.has(i.id) || p.fair > best.get(i.id).v) best.set(i.id, { v: p.fair, i }); }
-  const top = Math.max(...[...best.values()].map(x => x.v));
-  const good = [...best.values()].filter(x => x.v > top - NEAR), rested = good.filter(x => !used.has(x.i.id));
-  (rested.length ? rested : good).sort((a, b) => a.i.id < b.i.id ? -1 : 1).forEach(x => (groups[x.i.formality] ||= []).push(x.i.id));
-  for (const g of Object.values(groups)) g.forEach((id, k) => turn.push([(k + .5) / g.length, id])); // spread each style evenly
-  turn.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
-  const id = turn[count % turn.length][1];
-  return pairs.filter(p => p.trio[slot].id === id);
-};
-const leadPair = (all, day, occasion) => {
-  const sharp = all.filter(p => FORMALITY.indexOf(p.trio[1].formality) >= 2), n = dayNumber(day) + (occasion === 'church' ? 2 : 0); // church runs two ahead of office
-  const pool = occasion !== 'impromptu' && sharp.length ? sharp : all; // jeans can follow, not lead, at work or church
-  return inTurn(inTurn(inTurn(pool, 1, n, day), 0, n, day), 2, n, day).reduce((a, b) => b.v > a.v ? b : a);
+const IDEAS = 6, CYCLE = 42; // days before the turn-taking starts afresh
+const APART = { top: 5, bottom: 2, shoes: 1 }; // days to leave between wearing a piece again
+const AVOID = 1000, STYLE = .3, SAME_COLOR = .5; // the last two are small beside one turn
+
+/* Deals out ideas like cards. Every day hands out six per occasion, always starting from
+   the pieces that have had the fewest turns, so over a few weeks all come up equally.
+   First ideas are counted separately, because those are the ones seen most. */
+const deal = (day, wanted) => {
+  const items = SLOTS.map(c => W.items(c).map(W.meta).map(i => ({ i, turns: 0, firsts: 0, last: -99, order: shuffle(i.id), level: FORMALITY.indexOf(i.formality) })));
+  const near = SLOTS.map(c => { const ids = new Set(); for (let g = -APART[c]; g <= APART[c]; g++) { const d = g && s.days[W.shift(day, g)], id = d && W.piece(d, c)?.id; if (id) ids.add(id); } return ids; });
+  /* What you really planned or wore in the last six weeks decides who goes first today */
+  const worn = {}; for (let g = 1; g <= CYCLE; g++) { const p = s.days[W.shift(day, -g)]; if (p) for (const c of SLOTS) { const id = W.piece(p, c)?.id; if (id) worn[id] = (worn[id] || 0) + 1; } }
+  const any = Object.keys(worn).length > 0, end = dayNumber(day) % CYCLE, fits = new Map(), names = Object.keys(OCCASIONS), out = [];
+  const ok = (t, b, f) => { const k = t.i.id + b.i.id + f.i.id; if (!fits.has(k)) fits.set(k, !clashes([t.i, b.i, f.i]).length); return fits.get(k); };
+  for (let d = 0; d <= end; d++) names.forEach((occasion, o) => {
+    const today = d === end, seen = new Set();
+    for (let n = 0; n < IDEAS; n++) {
+      /* Lower comes first */
+      const cost = (x, slot) => (n ? x.turns : x.firsts * (today && any ? .5 : 3) + (d === x.last ? 20 : d - x.last <= (slot ? 1 : 2) ? 4 : 0) + x.turns / 9)
+        + (today ? (worn[x.i.id] || 0) * (n ? .5 : 6) : 0)
+        + (x.i.occasions.includes(occasion) ? 0 : AVOID) + (today && near[slot].has(x.i.id) ? (n ? 2 : 20) : 0) + x.order * .2;
+      const ranked = items.map((list, slot) => list.map(x => [cost(x, slot), x]).sort((a, b) => a[0] - b[0]));
+      let best = null;
+      for (const [ct, t] of ranked[0]) {
+        if (best && ct >= best.v) break;
+        for (const [cb, b] of ranked[1]) {
+          if (best && ct + cb >= best.v) break;
+          if (seen.has(t.i.id + b.i.id)) continue;
+          for (const [cf, f] of ranked[2]) {
+            if (best && ct + cb + cf >= best.v) break;
+            const spread = Math.max(t.level, b.level, f.level) - Math.min(t.level, b.level, f.level);
+            const v = ct + cb + cf + spread * STYLE + (t.i.primary_color === b.i.primary_color ? SAME_COLOR : 0);
+            if ((!best || v < best.v) && ok(t, b, f)) best = { v, trio: [t, b, f] };
+          }
+        }
+      }
+      if (!best) break;
+      best.trio.forEach(x => { x.turns++; if (!n) { x.firsts++; x.last = d; } });
+      seen.add(best.trio[0].i.id + best.trio[1].i.id);
+      if (today && occasion === wanted) out.push(best.trio.map(x => x.i));
+    }
+  });
+  return out;
 };
 
 /* occasion, day -> {options: [{top, bottom, shoes}], reason}
-   Up to six, each with a different top and bottom pair. Same input, same answer. */
-W.options = (occasion, day, max = 6) => {
-  const [tops, bottoms, shoes] = SLOTS.map(c => W.items(c).map(W.meta)), recent = recency(day), blocked = { bold: 0, color: 0 }; let pairs = [];
-  for (const t of tops) for (const b of bottoms) {
-    const fits = [];
-    for (const f of shoes) {
-      const trio = [t, b, f], bad = clashes(trio);
-      if (bad.length) { bad.forEach(x => blocked[x.rule]++); continue; }
-      const v = score(trio, occasion, recent, day);
-      fits.push({ trio, v, fair: v - trio.reduce((n, i) => n + tie(occasion + day + i.id), 0) });
-    }
-    pairs.push(...fits.sort((x, y) => y.fair - x.fair).slice(0, 5)); // several shoes per pair, so one can't win them all
-  }
-  const sporty = p => p.trio.some(i => i.formality === 'sporty');
-  /* Each next outfit should look different from the ones before it */
-  const repeat = occasion === 'impromptu' ? [14, 9, 5] : [14, 7, 6], used = {}, picked = [];
-  const value = p => p.v - p.trio.reduce((n, i, k) => n + (used[i.id] || 0) * repeat[k], 0);
-  const lead = pairs.length ? leadPair(pairs, day, occasion) : null;
-  while (picked.length < max && pairs.length) {
-    let at = pairs.reduce((m, p, k) => value(p) > value(pairs[m]) ? k : m, 0);
-    if (occasion === 'impromptu' && picked.length === max - 1 && !picked.some(sporty) && pairs.some(sporty))
-      at = pairs.reduce((m, p, k) => sporty(p) && (m < 0 || value(p) > value(pairs[m])) ? k : m, -1);
-    if (!picked.length) at = pairs.indexOf(lead);
-    const p = pairs[at]; picked.push(p);
-    pairs = pairs.filter(q => q.trio[0] !== p.trio[0] || q.trio[1] !== p.trio[1]);
-    p.trio.forEach(i => { used[i.id] = (used[i.id] || 0) + 1; });
-  }
-  const reason = picked.length ? '' : blocked.bold >= blocked.color ? 'Every match has two bold pieces. Add something plainer.' : 'Every match mixes two strong colours. Add something in a neutral colour.';
-  return { reason, options: picked.map(p => ({ top: p.trio[0].id, bottom: p.trio[1].id, shoes: p.trio[2].id })) };
+   Up to six, each with a different top and bottom pair. */
+W.options = (occasion, day) => {
+  const found = W.complete() ? deal(day, occasion) : [];
+  return { reason: found.length ? '' : 'Everything here clashes. Add something plain in a neutral colour.', options: found.map(([t, b, f]) => ({ top: t.id, bottom: b.id, shoes: f.id })) };
 };
 
 /* An item without a photo yet is drawn in its own colours */
