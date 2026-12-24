@@ -105,14 +105,14 @@ W.save = (coll, id, doc) => {
   const path = coll + '/' + id, w = { coll, id, doc };
   waiting.set(path, w); merge(coll);
   const lane = [...path].reduce((n, c) => n + c.charCodeAt(), 0) % lanes.length;
-  const job = lanes[lane].then(async () => {
+  const job = (W.store?.together ? Promise.resolve() : lanes[lane]).then(async () => {
     try {
       if (!W.store) throw new Error('Storage is not available');
       await (doc ? W.store.put(coll, id, doc) : W.store.remove(coll, id));
       if (doc) server[coll][id] = doc; else delete server[coll][id];
       return true;
     } catch (e) {
-      W.onSaveError?.(e); return false;
+      W.lastError = e; W.onSaveError?.(e); return false;
     } finally {
       if (waiting.get(path) === w) { waiting.delete(path); merge(coll); }
     }

@@ -1,4 +1,4 @@
-import { connected, json, login } from '../lib/store.js';
+import { connected, explain, json, login } from '../lib/store.js';
 
 let misses = 0, since = 0; // slows down guessing
 export async function POST(request) {
@@ -11,5 +11,5 @@ export async function POST(request) {
     const cookie = await login(passcode);
     if (!cookie) { misses++; return json({ error: 'That passcode isn’t right.' }, 401); }
     return json({ ok: true }, 200, { 'Set-Cookie': cookie });
-  } catch (e) { console.error(e); return json({ error: 'Something went wrong. Try again.' }, 500); }
+  } catch (e) { console.error(e); return json({ error: explain(e) }, 500); }
 }

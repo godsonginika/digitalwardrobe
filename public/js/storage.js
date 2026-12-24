@@ -97,6 +97,7 @@ async function server() {
     try { await batch.done; } finally { writes++; }
   };
   return {
+    together: true, // keeps its own order and sends saves made at once as one
     label: offline ? 'You’re offline. You can look, but changes won’t save.' : '',
     canUpload: true,
     watch(coll, cb) { subs[coll] = cb; cb(state[coll] || {}); },

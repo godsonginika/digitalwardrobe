@@ -15,13 +15,16 @@ const toast = (text, undo, gone) => {
   t.hidden = false; placeToast();
   toastTimer = setTimeout(() => { t.hidden = true; onGone?.(); onGone = null; }, 5000);
 };
-W.onSaveError = e => toast(e?.code === 'quota_exceeded' ? 'Not saved: storage is full.' : 'Not saved. Check your connection and try again.');
+W.onSaveError = e => toast(e?.code === 'quota_exceeded' ? 'Not saved: storage is full.' : e?.status ? `Not saved. ${e.message}` : 'Not saved. Check your connection and try again.');
 
 /* Rendering */
 const slide = (c, smooth) => {
   const r = view.querySelector(`[data-slot=${c}]`); if (!r) return;
   const i = [...r.children].findIndex(e => e.dataset.id === s.draft[c]);
-  r.scrollTo({ left: Math.max(0, i) * r.children[0].offsetWidth, behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
+  const wide = r.children[0].offsetWidth, left = Math.max(0, i) * wide, near = Math.abs(r.scrollLeft - left) < wide * 1.5;
+  if (Math.abs(r.scrollLeft - left) < 2) return;
+  r.moving = left; // until it arrives, or a finger takes over, what it passes on the way is not a choice
+  r.scrollTo({ left, behavior: smooth && near && !calm.matches ? 'smooth' : 'instant' });
 };
 const paintDraft = () => {
   if (!$('hint')) return;
@@ -53,9 +56,11 @@ W.subscribe(keys => {
 const bindRails = () => view.querySelectorAll('.rail').forEach(r => {
   let t; const c = r.dataset.slot;
   r.onscroll = () => { clearTimeout(t); t = setTimeout(() => {
+    if (r.moving != null) { if (Math.abs(r.scrollLeft - r.moving) > 4) return r.scrollTo({ left: r.moving, behavior: 'instant' }); r.moving = null; return; }
     const e = r.isConnected && r.children[Math.round(r.scrollLeft / r.children[0].offsetWidth)];
     if (e && e.dataset.id !== s.draft[c]) W.set({ draft: { ...s.draft, [c]: e.dataset.id } });
   }, 110); };
+  r.onpointerdown = r.ontouchstart = r.onwheel = () => { r.moving = null; };
   r.onkeydown = e => {
     const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!n) return; e.preventDefault();
     act.step(c + ':' + n);
@@ -162,7 +167,7 @@ addEventListener('change', async e => {
   if (t.id === 'restore') {
     try {
       const r = await W.restoreBackup(files[0], (n, all) => toast(`Restoring ${n} of ${all}…`));
-      return toast(r.failed ? `${r.failed} not restored. Choose the same file again to finish.` : r.items || r.days ? `Restored ${r.items} item${r.items === 1 ? '' : 's'} and ${r.days} planned day${r.days === 1 ? '' : 's'}` : 'Everything in that backup is already here');
+      return toast(r.failed ? `${r.failed} not restored. ${r.reason || 'Choose the same file again to finish.'}` : r.items || r.days ? `Restored ${r.items} item${r.items === 1 ? '' : 's'} and ${r.days} planned day${r.days === 1 ? '' : 's'}` : 'Everything in that backup is already here');
     } catch (err) { return toast(err.message); }
   }
   const id = open, old = s.items[id];

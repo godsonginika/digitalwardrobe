@@ -19,17 +19,19 @@ W.restoreBackup = async (file, tell) => {
   let d; try { d = JSON.parse(await file.text()); } catch { /* handled below */ }
   if (d?.app !== 'wardrobe' || typeof d.items !== 'object' || typeof d.images !== 'object') throw new Error("That isn't a wardrobe backup file.");
   const items = Object.entries(d.items).filter(([id, i]) => ID.test(id) && i && W.CATS[i.category] && typeof i.name === 'string' && !s.items[id]);
-  let failed = 0;
+  let failed = 0, reason = '', ready = [];
+  const save = async () => { const done = await Promise.all(ready.map(([id, doc]) => W.save('items', id, doc))); ready = []; failed += done.filter(ok => !ok).length; if (done.includes(false)) reason = W.lastError?.message; };
   for (const [n, [id, i]] of items.entries()) {
     tell(n + 1, items.length);
     try {
       const send = async old => (old && d.images[old] ? W.store.addImage(toBlob(d.images[old])) : '');
-      const doc = { ...i, image: await send(i.image), preview: await send(i.preview) };
-      if (!await W.save('items', id, doc)) failed++;
-    } catch { failed++; }
+      ready.push([id, { ...i, image: await send(i.image), preview: await send(i.preview) }]);
+    } catch (e) { failed++; reason = e?.message; }
+    if (ready.length === 12) await save();
   }
+  await save();
   const days = Object.entries(d.days || {}).filter(([k, v]) => /^\d{4}-\d\d-\d\d$/.test(k) && v && typeof v === 'object' && !s.days[k]);
   failed += (await Promise.all(days.map(([k, v]) => W.save('days', k, v)))).filter(ok => !ok).length;
-  return { items: items.length, days: days.length, failed };
+  return { items: items.length, days: days.length, failed, reason };
 };
 }
