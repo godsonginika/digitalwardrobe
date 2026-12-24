@@ -1,0 +1,7 @@
+/* Keeps controls clear of the notch and the home bar in the installed app */
+@media(max-width:639px){
+  nav{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  main{padding-top:calc(14px + env(safe-area-inset-top))}
+  .today{height:calc(100svh - 86px - env(safe-area-inset-bottom) - env(safe-area-inset-top));margin-bottom:calc(-24px + env(safe-area-inset-bottom))}
+  dialog{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}

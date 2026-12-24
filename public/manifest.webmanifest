@@ -1,0 +1,11 @@
+{
+  "id": "/", "name": "Digital wardrobe", "short_name": "Wardrobe",
+  "description": "Plan what to wear from your own clothes.",
+  "start_url": "/", "scope": "/", "display": "standalone",
+  "background_color": "#121214", "theme_color": "#121214",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

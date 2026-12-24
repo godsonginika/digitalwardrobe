@@ -1,0 +1,120 @@
+/* One palette: near-black, white, one grey. Clothes bring the colour. */
+:root{color-scheme:dark;--bg:#121214;--ink:#f4f4f6;--soft:#9d9da8;--line:#2d2d33;--raise:#1c1c20;--stage:#fff;--on-stage:#5c5c66}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h2,p{margin:0}h2{font-size:22px;line-height:1.2;font-weight:600}
+img{display:block;max-width:100%}
+button,input,.btn{font:inherit;color:inherit}
+button,.btn{display:inline-grid;place-items:center;min-height:46px;padding:0 20px;border:1px solid var(--line);border-radius:23px;background:transparent;cursor:pointer;font-weight:500}
+button:disabled{opacity:.4;cursor:default}
+.main{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.round{width:46px;padding:0;flex:none;border-color:transparent;font-size:24px;line-height:1}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}main:focus,dialog:focus{outline:0}
+.sr,input[type=file]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+label:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Shell: three words, nothing else */
+nav{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;gap:8px;background:var(--bg);padding:6px 16px 10px}
+nav a{display:grid;place-items:center;min-height:48px;padding:0 20px;color:var(--soft);text-decoration:none;font-weight:500}
+nav a[aria-current]{color:var(--ink)}
+main{max-width:1080px;margin:auto;padding:14px 20px 96px}
+#notice{padding:12px 20px 0;text-align:center}
+.note,#notice{color:var(--soft);font-size:15px}
+.one{display:grid;gap:14px;max-width:520px;margin:auto;justify-items:center;text-align:center}.one>*{width:100%}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.acts,.seg{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.seg{gap:4px}
+.seg button{border-color:transparent;color:var(--soft);padding:0 16px}.seg [aria-pressed=true]{background:#ffffff1a;color:var(--ink)}
+.load,.empty{display:grid;place-items:center;height:100%;min-height:50vh;color:var(--soft)}
+
+/* The outfit fills whatever the screen has left. Shirt over shoes, trousers full height beside them. */
+.today{display:flex;flex-direction:column;gap:10px;height:calc(100svh - 72px);min-height:430px;text-align:center}
+.today .bar h2{flex:1}.today>.stage{flex:1;height:auto;min-height:0}
+.controls{display:grid;gap:8px}.controls .acts{align-items:center;flex-wrap:nowrap}.lead{display:none}#clash:empty{display:none}
+#hint .bar{gap:0}#hint b{white-space:nowrap}#hint .round{width:38px}.controls .main,.controls .acts>button{white-space:nowrap}
+.stage{position:relative;height:clamp(300px,58svh,760px)}
+.stage>.empty{min-height:0;background:var(--raise);border-radius:22px}
+.fit{display:grid;gap:5px;height:100%;grid-template:"t b" 62fr "s b" 38fr / 54fr 46fr}
+.fit>:nth-child(1){grid-area:t}.fit>:nth-child(2){grid-area:b}.fit>:nth-child(3){grid-area:s}
+.cell,.row{position:relative;overflow:hidden;border-radius:18px}
+.cell{container-type:size;background:#fff}
+.cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.behind{position:absolute;left:0;right:0;top:50%}
+.gone{display:grid;place-items:center;height:100%;padding:0 12px;color:var(--on-stage);font-size:15px;text-align:center}
+.rail{display:flex;height:100%;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail>.cell{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;border-radius:0}
+.edge{display:none;position:absolute;bottom:8px;width:36px;min-height:36px;font-size:20px;background:#ffffffb8;color:#17171b}.edge:nth-of-type(1){left:8px}.edge:nth-of-type(2){right:8px}
+@media(hover:hover){.edge{display:grid}}
+
+/* Locked outfit: .show holds the camera, .card3d turns, and each piece floats
+   at its own height. Filters never change, so only transforms animate. */
+.stage.show{background:none;overflow:visible;perspective:1300px;padding:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.show:active{cursor:grabbing}
+.card3d{position:absolute;inset:2.5% 4%;border-radius:22px;padding:8px;background:#fff;transform-style:preserve-3d;
+  transform:rotateX(var(--rx,5deg)) rotateY(var(--ry,-16deg));box-shadow:0 0 0 1px #ffffff1c,0 28px 50px #000a;will-change:transform}
+.card3d .fit,.card3d .lay{transform-style:preserve-3d}
+.card3d .fit{position:absolute;inset:8px;height:auto}.card3d .bands{transform-style:flat}
+.card3d .lay{position:relative;container-type:size;transform:translateZ(var(--d))}
+.card3d .lay img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:inherit;pointer-events:none}
+.card3d .lay:nth-child(1){--d:46px}
+.card3d .lay:nth-child(2){--d:26px}
+.card3d .lay:nth-child(3){--d:58px}
+.card3d .cast{filter:brightness(0) blur(9px);opacity:.18;transform:translate3d(0,8px,-24px)}
+/* The same piece again behind the card, for the reverse side */
+.card3d .b0{transform:translate3d(0,8px,calc(var(--d)*-2 + 24px))}
+.card3d .b1{filter:brightness(.5);transform:translateZ(calc(var(--d)*-2 + 4px))}
+.card3d .b2{transform:translateZ(calc(var(--d)*-2))}
+.card3d .s1,.card3d .s2,.card3d .s3{filter:brightness(.5)}
+.card3d .s1{transform:translateZ(-6px)}.card3d .s2{transform:translateZ(-4px)}.card3d .s3{transform:translateZ(-2px)}
+.show~*,.today .bar{position:relative;z-index:1}
+[data-a=spin][aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+/* Clothes */
+.shelf{margin-bottom:34px}.shelf h2{margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tile,.plus{display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;border-radius:16px;background:var(--stage);overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:contain}
+.plus{position:relative;background:var(--raise);display:grid;place-items:center;font-size:34px;font-weight:400;color:var(--soft);cursor:pointer}.busy{font-size:16px;cursor:default}
+.big{background:var(--stage);border-radius:16px;width:100%;height:min(40svh,360px);object-fit:contain}
+#rename{flex:1;min-height:46px;border:0;background:none;font-size:20px;font-weight:600;padding:0}
+
+/* Month: a number and a dot */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cal>span{color:var(--soft);font-size:14px}
+.cal button{display:grid;align-content:center;justify-items:center;gap:6px;height:58px;padding:0;overflow:hidden;border-color:transparent;border-radius:14px;color:var(--soft);font-size:17px}
+.cal .has{color:var(--ink)}.cal .now{background:var(--raise);color:var(--ink)}
+.cal button i{width:7px;height:7px;border-radius:50%;border:1.5px solid transparent}.cal .has i{background:var(--ink);border-color:var(--ink)}.cal .part i{background:none}
+
+/* Dialogs */
+dialog{border:0;padding:20px;background:var(--raise);color:var(--ink);width:100%;max-width:520px;max-height:92%;overflow:auto;margin:auto auto 0;border-radius:24px 24px 0 0}
+dialog::backdrop{background:#000a}
+form,#item[open],#sheet[open]{display:grid;gap:16px}#sheet .stage{height:clamp(300px,60svh,640px)}
+textarea{width:100%;padding:14px;border:0;border-radius:14px;background:var(--bg);color:inherit;font-family:inherit;font-size:16px;line-height:1.4;resize:vertical}
+#report{display:grid;gap:12px}#report:empty{display:none}#report ul{margin:6px 0;padding-left:20px}
+.err{color:#ff9aa6}
+#relock-row{display:flex;align-items:center;gap:10px;min-height:44px}#relock{width:22px;height:22px;accent-color:var(--ink)}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:82px;display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);padding:6px 20px;min-height:46px;border-radius:23px;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+#toast.undo{padding-right:4px}#toast button{border:0;font-weight:700;min-height:38px;padding:0 14px}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+dialog #toast{bottom:auto;top:20px}
+
+/* Wide screens: a slim column on the right holds every control, the outfit takes the rest */
+@media(min-width:640px){
+  :root{--side:216px}
+  main{max-width:none;margin:0;padding:16px calc(var(--side) + 16px) 16px 16px}
+  nav{inset:0 0 auto auto;width:var(--side);padding:16px 8px;gap:0;background:none}nav a{padding:0 11px;min-height:44px}
+  .today{display:grid;grid-template-columns:minmax(0,1fr);height:calc(100svh - 32px);min-height:380px}
+  .today>.stage{grid-area:1/1;height:100%}
+  .today .bar h2{font-size:20px}
+  .today>.bar{position:fixed;right:0;top:76px;width:var(--side);padding:0 8px}
+  .controls{position:fixed;right:0;top:136px;width:var(--side);padding:0 18px;gap:12px}
+  .controls .seg,.controls .acts{display:grid;gap:4px}.controls .acts{gap:10px}.controls .seg button{width:100%}.lead{display:block}
+  #sheet{max-width:680px}
+}
+
+@media(max-width:639px){.today{margin:0 -12px -24px;height:calc(100svh - 86px)}#toast{bottom:auto;top:66px}.controls .acts{gap:6px}#hint:not(:empty)~[data-a=clear]{display:none}}
+.foot{margin:10px 0 24px}
+.pass{max-width:340px;margin:12vh auto 0;text-align:center}.pass input{min-height:52px;border:1px solid var(--line);border-radius:14px;background:var(--raise);padding:0 16px;font-size:18px;text-align:center}

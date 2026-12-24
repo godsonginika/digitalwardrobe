@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Digital wardrobe</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/phone.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wardrobe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+</head>
+<body>
+<h1 class="sr">Digital wardrobe</h1>
+<p id="notice" role="status" hidden></p>
+<main id="view" tabindex="-1"></main>
+<nav aria-label="Main"><a href="#today">Outfit</a><a href="#wardrobe">Clothes</a><a href="#month">Month</a></nav>
+
+<dialog id="sheet" aria-label="Outfit for this day"></dialog>
+<dialog id="item" aria-label="Item" tabindex="-1"></dialog>
+<dialog id="import" aria-labelledby="import-h">
+  <form id="import-form">
+    <h2 id="import-h">Import schedule</h2>
+    <textarea id="paste" rows="7" aria-label="Schedule from Gemini" placeholder="Paste the schedule from Gemini" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div id="report" aria-live="polite"></div>
+    <label id="relock-row" for="relock" hidden><input id="relock" type="checkbox">Replace locked days too</label>
+    <textarea id="brief-text" readonly hidden rows="4" aria-label="Text to copy"></textarea>
+    <div class="acts"><button class="main" id="import-go" disabled>Import</button><button type="button" data-a="brief">Copy my clothes for Gemini</button><button type="button" data-a="close">Cancel</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="js/drawings.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/state.js"></script>
+<script src="js/pairing.js"></script>
+<script src="js/image.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/showcase.js"></script>
+<script src="js/views.js"></script>
+<script src="js/app.js"></script>
+<script src="js/install.js"></script>
+</body>
+</html>
