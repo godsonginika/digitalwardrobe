@@ -49,29 +49,6 @@ main{max-width:1080px;margin:auto;padding:14px 20px 96px}
 .edge{display:none;position:absolute;bottom:8px;width:36px;min-height:36px;font-size:20px;background:#ffffffb8;color:#17171b}.edge:nth-of-type(1){left:8px}.edge:nth-of-type(2){right:8px}
 @media(hover:hover){.edge{display:grid}}
 
-/* Locked outfit: .show holds the camera, .card3d turns, and each piece floats
-   at its own height. Filters never change, so only transforms animate. */
-.stage.show{background:none;overflow:visible;perspective:1300px;padding:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.show:active{cursor:grabbing}
-.card3d{position:absolute;inset:2.5% 4%;border-radius:22px;padding:8px;background:#fff;transform-style:preserve-3d;
-  transform:rotateX(var(--rx,5deg)) rotateY(var(--ry,-16deg));box-shadow:0 0 0 1px #ffffff1c,0 28px 50px #000a;will-change:transform}
-.card3d .fit,.card3d .lay{transform-style:preserve-3d}
-.card3d .fit{position:absolute;inset:8px;height:auto}.card3d .bands{transform-style:flat}
-.card3d .lay{position:relative;container-type:size;transform:translateZ(var(--d))}
-.card3d .lay img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:inherit;pointer-events:none}
-.card3d .lay:nth-child(1){--d:46px}
-.card3d .lay:nth-child(2){--d:26px}
-.card3d .lay:nth-child(3){--d:58px}
-.card3d .cast{filter:brightness(0) blur(9px);opacity:.18;transform:translate3d(0,8px,-24px)}
-/* The same piece again behind the card, for the reverse side */
-.card3d .b0{transform:translate3d(0,8px,calc(var(--d)*-2 + 24px))}
-.card3d .b1{filter:brightness(.5);transform:translateZ(calc(var(--d)*-2 + 4px))}
-.card3d .b2{transform:translateZ(calc(var(--d)*-2))}
-.card3d .s1,.card3d .s2,.card3d .s3{filter:brightness(.5)}
-.card3d .s1{transform:translateZ(-6px)}.card3d .s2{transform:translateZ(-4px)}.card3d .s3{transform:translateZ(-2px)}
-.show~*,.today .bar{position:relative;z-index:1}
-[data-a=spin][aria-pressed=true]{background:var(--ink);color:var(--bg)}
-
 /* Clothes */
 .shelf{margin-bottom:34px}.shelf h2{margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}

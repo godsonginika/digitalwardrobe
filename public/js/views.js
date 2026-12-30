@@ -10,12 +10,6 @@ const gone = (o, c) => `<span class="gone">${o.names?.[c] ? esc(o.names[c]) + ' 
 
 const cell = (i, inner) => `<div class="cell" style="background:${W.tone(i)}">${W.behind(i)}${inner || ''}</div>`;
 const flat = o => `<div class="stage"><div class="fit">${W.SLOTS.map(c => { const i = W.piece(o, c); return i ? cell(i, `<img src="${esc(W.src(i, true))}" alt="${esc(i.name)}" style="${W.closeUp(i)}">`) : `<div class="cell">${gone(o, c)}</div>`; }).join('')}</div></div>`;
-/* Locked: each piece is a shadow, darker slices for thickness, the photo, then the same behind */
-const card = o => `<div class="stage show" tabindex="0" role="group" aria-label="Locked outfit in 3D. Drag or use the arrow keys to turn it.">
-  <div class="card3d"><div class="fit bands">${W.SLOTS.map(c => `<div class="cell" style="background:${W.panel(W.piece(o, c))}"></div>`).join('')}</div><div class="fit">${W.SLOTS.map(c => { const i = W.piece(o, c); if (!i) return gone(o, c);
-    const img = (cls, alt = '', full) => `<img class="${cls}" src="${esc(W.src(i, full))}" alt="${alt}" style="${W.closeUp(i, true)}" draggable="false">`;
-    return `<div class="lay">${img('cast')}${img('s1')}${img('s2')}${img('s3')}${img('face', esc(i.name), true)}${img('cast b0')}${img('b1')}${img('b2')}</div>`; }).join('')}</div></div></div>`;
-const spin = () => btn('spin', 'Spin', '', '', `aria-pressed="${W.showcase.spinning()}"`);
 /* One full-size slide per item, so a swipe turns the page. Slides load as they come near. */
 const rails = () => `<div class="stage"><div class="fit">${W.SLOTS.map(c => `<div class="row"><div class="rail" data-slot="${c}" tabindex="0" role="group" aria-label="${W.CATS[c]}, swipe to change">${W.items(c).map(i => `<div class="cell" data-id="${esc(i.id)}" style="background:${W.tone(i)}">${W.behind(i)}<img src="${esc(W.src(i))}" data-full="${esc(W.src(i, true))}" alt="${esc(i.name)}" style="${W.closeUp(i)}" loading="lazy" draggable="false"></div>`).join('')}</div>${[-1, 1].map(n => btn('step', n < 0 ? '‹' : '›', 'round edge', c + ':' + n, `aria-label="${n < 0 ? 'Previous' : 'Next'} ${ONE[c]}"`)).join('')}</div>`).join('')}</div></div>`;
 
@@ -27,7 +21,7 @@ const V = W.views = {
   today() {
     const k = s.day, p = s.days[k], head = `<div class="bar">${btn('day', '‹', 'round', W.shift(k, -1), 'aria-label="Previous day"')}<h2>${dayName(k)}</h2>${btn('day', '›', 'round', W.shift(k, 1), 'aria-label="Next day"')}</div>`;
     const page = (stage, controls) => `<div class="today">${head}${stage}<div class="controls">${controls}</div></div>`;
-    if (p?.locked) return page(card(p), `<div class="acts">${spin()}${btn('unlock', 'Unlock', '', k)}</div>`);
+    if (p?.locked) return page(flat(p), `<div class="acts">${btn('unlock', 'Unlock', '', k)}</div>`);
     if (!W.complete()) { const need = W.SLOTS.filter(c => !W.items(c).length).map(c => W.CATS[c].toLowerCase());
       return page(`<div class="stage"><p class="empty">Add ${need.length > 1 ? need.slice(0, -1).join(', ') + ' and ' + need.at(-1) : need[0]} to start</p></div>`, `<div class="acts">${btn('go', 'Add photos', 'main', 'wardrobe')}</div>`); }
     return page(rails(), `<p class="note lead" id="lead">Get ideas for</p>
@@ -50,7 +44,7 @@ const V = W.views = {
     return W.SLOTS.map(c => `<section class="shelf"><h2>${W.CATS[c]}</h2><div class="grid">
       ${!W.store?.canUpload ? '' : up ? `<span class="plus busy">${up.cat === c ? `${up.done} of ${up.total}` : ''}</span>` : `<label class="plus" for="up-${c}"><input id="up-${c}" type="file" accept="image/*" multiple data-cat="${c}" aria-label="Add ${ONE[c]} photos">+</label>`}
       ${W.items(c).map(i => btn('item', `<img src="${esc(W.src(i))}" alt="" loading="lazy">`, 'tile', i.id, `style="background:${W.backdrop(i)}" aria-label="${esc(i.name)}"`)).join('')}</div></section>`).join('')
-      + `<div class="acts foot">${W.installer ? btn('install', 'Install app', 'main') : ''}${W.own().length ? btn('backup', 'Back up') : ''}${W.store?.canUpload ? '<label class="btn" for="restore"><input id="restore" type="file" accept=".json,application/json">Restore a backup</label>' : ''}</div><p class="note" style="text-align:center">Version 6</p>`;
+      + `<div class="acts foot">${W.installer ? btn('install', 'Install app', 'main') : ''}${W.own().length ? btn('backup', 'Back up') : ''}${W.store?.canUpload ? '<label class="btn" for="restore"><input id="restore" type="file" accept=".json,application/json">Restore a backup</label>' : ''}</div><p class="note" style="text-align:center">Version 7</p>`;
   },
   item(i) {
     const on = W.meta(i).occasions, seg = (label, list) => `<div class="seg" role="group" aria-label="${label}">${list}</div>`;
@@ -72,8 +66,8 @@ const V = W.views = {
   sheet() {
     const k = s.day, p = s.days[k];
     return `<div class="bar"><h2>${fmt(k, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${btn('close', '×', 'round', '', 'aria-label="Close"')}</div>
-      ${p ? (p.locked ? card(p) : flat(p)) : ''}
-      <div class="acts">${!p ? btn('edit', 'Choose outfit', 'main') : p.locked ? spin() + btn('unlock', 'Unlock', '', k) : btn('edit', 'Change', 'main') + btn('clear', 'Clear', '', k)}</div>`;
+      ${p ? flat(p) : ''}
+      <div class="acts">${!p ? btn('edit', 'Choose outfit', 'main') : p.locked ? btn('unlock', 'Unlock', '', k) : btn('edit', 'Change', 'main') + btn('clear', 'Clear', '', k)}</div>`;
   },
   report(r, replace) {
     if (r.error) return `<p class="err">${esc(r.error)}</p>`;

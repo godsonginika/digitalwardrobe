@@ -1,7 +1,7 @@
 /* The app and its data come from the network first, so updates show at once, and from
    the saved copy when there is no connection. Photos never change, so saved copies win. */
 const APP = 'app-v1', PHOTOS = 'photos-v1';
-const FILES = ['/', 'css/app.css', 'css/phone.css', 'manifest.webmanifest', 'icons/icon-192.png', ...['drawings', 'storage', 'state', 'pairing', 'image', 'backup', 'showcase', 'views', 'app', 'install'].map(n => `js/${n}.js`)];
+const FILES = ['/', 'css/app.css', 'css/phone.css', 'manifest.webmanifest', 'icons/icon-192.png', ...['drawings', 'storage', 'state', 'pairing', 'image', 'backup', 'views', 'app', 'install'].map(n => `js/${n}.js`)];
 addEventListener('install', e => { e.waitUntil(caches.open(APP).then(c => c.addAll(FILES)).then(() => skipWaiting())); });
 addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== APP && k !== PHOTOS).map(k => caches.delete(k)))).then(() => clients.claim())); });
 const savedFirst = async (req, name) => {

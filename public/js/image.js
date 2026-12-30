@@ -57,18 +57,18 @@ W.backdrop = i => {
 };
 /* Big view: scale the photo until the item itself fills its cell, whatever shape the
    cell is (cqh and cqw are the cell's height and width). Only blank backdrop runs off
-   the edges; the photo itself is untouched. tight also trims it for the 3D card. */
+   the edges; the photo itself is untouched. */
 const FILL = 94;
 const placed = i => { const [x0, y0, x1, y1, shape] = i.box; return { h: `height:min(${(FILL / (y1 - y0)).toFixed(2)}cqh,${(FILL / ((x1 - x0) * shape)).toFixed(2)}cqw)`, x: (-(x0 + x1) * 50).toFixed(2) + '%', y: (-(y0 + y1) * 50).toFixed(2) + '%' }; };
-W.closeUp = (i, tight) => {
+W.closeUp = i => {
   if (!known(i)) return '';
-  const p = placed(i), [x0, y0, x1, y1] = i.box, off = n => Math.max(0, n * 100 - 2).toFixed(2) + '%';
-  return `position:absolute;inset:auto;left:50%;top:50%;width:auto;max-width:none;${p.h};translate:${p.x} ${p.y}` + (tight ? `;clip-path:inset(${off(y0)} ${off(1 - x1)} ${off(1 - y1)} ${off(x0)} round 10px)` : '');
+  const p = placed(i);
+  return `position:absolute;inset:auto;left:50%;top:50%;width:auto;max-width:none;${p.h};translate:${p.x} ${p.y}`;
 };
 W.behind = i => known(i) ? `<i class="behind" style="${placed(i).h};translate:0 ${placed(i).y};background:${W.backdrop(i)}"></i>` : '';
 /* What shows where the photo itself has run out: its top colour above, its bottom colour below */
 W.tone = i => known(i) ? `linear-gradient(${i.bg[0]} 50%,${i.bg[STOPS - 1]} 50%)` : '#fff';
-W.panel = i => known(i) ? `linear-gradient(100deg,${i.bg[STOPS >> 1]},${i.bg[STOPS + (STOPS >> 1)]})` : '#fff';
+
 const measure = canvas => { const bg = readBackdrop(canvas); return { bg, box: readBox(canvas, bg) }; };
 /* Photos added by an earlier version: measure them once from the stored copy */
 W.measureOld = async () => {

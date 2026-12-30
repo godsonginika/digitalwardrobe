@@ -37,14 +37,14 @@ const paintDraft = () => {
   view.querySelector('[data-a=ask]')?.setAttribute('aria-pressed', s.turn?.occasion === 'ask');
   view.querySelectorAll('[data-a=occasion]').forEach(b => b.setAttribute('aria-pressed', s.turn?.occasion === b.dataset.v));
 };
-const paintSheet = () => { fillDialog('sheet', V.sheet()); W.showcase.mount(); };
+const paintSheet = () => { fillDialog('sheet', V.sheet()); };
 const render = () => {
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + s.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (!s.ready) { if (!$('pass')) view.innerHTML = '<p class="load">Loading…</p>'; return; }
   const f = document.activeElement, was = view.contains(f) && f.dataset.a && `[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v)}"]`;
   W.fixDraft();
   view.innerHTML = V[s.view]();
-  paintDraft(); W.SLOTS.forEach(c => slide(c)); bindRails(); W.showcase.mount();
+  paintDraft(); W.SLOTS.forEach(c => slide(c)); bindRails();
   if (was) view.querySelector(was)?.focus({ preventScroll: true });
 };
 let frame;
@@ -78,7 +78,7 @@ const paintItem = () => { fillDialog('item', V.item(W.item(open))); };
 
 /* Actions, named by data-a */
 const act = {
-  go, spin: () => W.showcase.toggle(), close: (_, e) => e.closest('dialog').close(),
+  go, close: (_, e) => e.closest('dialog').close(),
   day: k => W.show(k),
   step(v) { const [c, n] = v.split(':'), l = W.items(c), i = l.findIndex(x => x.id === s.draft[c]); choose({ ...s.draft, [c]: l[(i + +n + l.length) % l.length].id }); },
   /* An occasion loads its first idea; the arrows step through up to six */
