@@ -31,7 +31,7 @@ const V = W.views = {
     if (!W.complete()) { const need = W.SLOTS.filter(c => !W.items(c).length).map(c => W.CATS[c].toLowerCase());
       return page(`<div class="stage"><p class="empty">Add ${need.length > 1 ? need.slice(0, -1).join(', ') + ' and ' + need.at(-1) : need[0]} to start</p></div>`, `<div class="acts">${btn('go', 'Add photos', 'main', 'wardrobe')}</div>`); }
     return page(rails(), `<p class="note lead" id="lead">Get ideas for</p>
-      <div class="seg" role="group" aria-labelledby="lead">${Object.entries(W.OCCASIONS).map(([v, l]) => btn('occasion', l, '', v, `aria-pressed="${s.turn?.occasion === v}"`)).join('')}</div>
+      <div class="seg" role="group" aria-labelledby="lead">${Object.entries(W.OCCASIONS).map(([v, l]) => btn('occasion', l, '', v, `aria-pressed="${s.turn?.occasion === v}"`)).join('')}${W.store?.stylist ? btn('ask', 'Ask', '', '', 'aria-haspopup="dialog"') : ''}</div>
       <div class="acts"><div id="hint" aria-live="polite"></div>${btn('wear', `Wear ${{ Today: 'today', Tomorrow: 'tomorrow' }[dayName(k)] || dayName(k)}`, 'main')}${p ? btn('clear', 'Clear', '', k) : ''}</div>
       <p class="note" id="clash" role="status"></p>`);
   },
@@ -39,14 +39,18 @@ const V = W.views = {
     const t = s.turn; if (!t?.options.length) return '';
     return `<div class="bar">${btn('turn', '‹', 'round', -1, 'aria-label="Previous idea"')}<b>Idea ${t.at + 1} of ${t.options.length}</b>${btn('turn', '›', 'round', 1, 'aria-label="Next idea"')}</div>`;
   },
-  clash() { const c = W.check(s.draft); return s.turn?.reason || (c.length ? 'Clash: ' + c.map(x => x.text).join('; ') : ''); },
+  clash() {
+    const c = W.check(s.draft), t = s.turn, o = t?.occasion === 'ask' && t.options[t.at];
+    if (o && W.same(o, s.draft)) return [o.why, !t.at && t.note].filter(Boolean).join(' ');
+    return s.turn?.reason || (c.length ? 'Clash: ' + c.map(x => x.text).join('; ') : '');
+  },
 
   wardrobe() {
     const up = s.upload;
     return W.SLOTS.map(c => `<section class="shelf"><h2>${W.CATS[c]}</h2><div class="grid">
       ${!W.store?.canUpload ? '' : up ? `<span class="plus busy">${up.cat === c ? `${up.done} of ${up.total}` : ''}</span>` : `<label class="plus" for="up-${c}"><input id="up-${c}" type="file" accept="image/*" multiple data-cat="${c}" aria-label="Add ${ONE[c]} photos">+</label>`}
       ${W.items(c).map(i => btn('item', `<img src="${esc(W.src(i))}" alt="" loading="lazy">`, 'tile', i.id, `style="background:${W.backdrop(i)}" aria-label="${esc(i.name)}"`)).join('')}</div></section>`).join('')
-      + `<div class="acts foot">${W.installer ? btn('install', 'Install app', 'main') : ''}${W.own().length ? btn('backup', 'Back up') : ''}${W.store?.canUpload ? '<label class="btn" for="restore"><input id="restore" type="file" accept=".json,application/json">Restore a backup</label>' : ''}</div>`;
+      + `<div class="acts foot">${W.installer ? btn('install', 'Install app', 'main') : ''}${W.own().length ? btn('backup', 'Back up') : ''}${W.store?.canUpload ? '<label class="btn" for="restore"><input id="restore" type="file" accept=".json,application/json">Restore a backup</label>' : ''}</div><p class="note" style="text-align:center">Version 6</p>`;
   },
   item(i) {
     const on = W.meta(i).occasions, seg = (label, list) => `<div class="seg" role="group" aria-label="${label}">${list}</div>`;

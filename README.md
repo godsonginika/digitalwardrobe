@@ -13,3 +13,5 @@ Forgot the passcode? In Storage, delete `auth.json`, then open the site and choo
 `public/` is the app, `api/` saves your data, `lib/store.js` handles storage and the passcode.
 
 Updating: open the project on vercel.com and drop the new unzipped folder onto it. Your clothes stay in storage.
+
+Stylist (the Ask button): uses Vercel AI Gateway with no key. Add a payment card under AI Gateway to start the free monthly allowance. Set STYLIST_MODEL to choose another model.

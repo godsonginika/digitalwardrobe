@@ -24,6 +24,15 @@
 
 <dialog id="sheet" aria-label="Outfit for this day"></dialog>
 <dialog id="item" aria-label="Item" tabindex="-1"></dialog>
+<dialog id="ask" aria-labelledby="ask-h">
+  <form id="ask-form">
+    <div class="bar"><h2 id="ask-h">Describe the look</h2><button type="button" class="round" data-a="close" aria-label="Close">×</button></div>
+    <input id="look" type="text" maxlength="200" required aria-label="The look you want" placeholder="Old school Sunday" autocomplete="off" enterkeyhint="go">
+    <div class="seg"><button type="button" data-a="look" data-v="Old school Sunday">Old school Sunday</button><button type="button" data-a="look" data-v="Gen Z look">Gen Z look</button><button type="button" data-a="look" data-v="Dinner date">Dinner date</button></div>
+    <p class="err" id="ask-err" role="alert"></p>
+    <button class="main" id="ask-go">Find outfits</button>
+  </form>
+</dialog>
 <dialog id="import" aria-labelledby="import-h">
   <form id="import-form">
     <h2 id="import-h">Import schedule</h2>

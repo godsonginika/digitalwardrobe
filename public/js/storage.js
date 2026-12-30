@@ -107,6 +107,7 @@ async function server() {
       if (blob.size > 4.2e6) blob = await W.shrink(blob); // the host accepts at most 4.5 MB per upload
       return (await send('/api/image', { method: 'POST', headers: { 'content-type': blob.type }, body: blob })).id;
     },
+    stylist: look => send('/api/stylist', { method: 'POST', body: JSON.stringify({ look }) }),
     removeImage: id => send('/api/image?id=' + encodeURIComponent(id), { method: 'DELETE' }),
     imageUrl: id => '/api/image?id=' + encodeURIComponent(id),
   };

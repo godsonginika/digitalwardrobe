@@ -34,6 +34,7 @@ const paintDraft = () => {
   $('clash').textContent = V.clash();
   /* The piece on show switches to the original photo, so it stays sharp at full size */
   view.querySelectorAll('.rail>.cell').forEach(e => { if (s.draft[e.parentNode.dataset.slot] !== e.dataset.id) return; const i = e.querySelector('img'); if (i.dataset.full) { const big = new Image(), url = i.dataset.full; delete i.dataset.full; big.onload = () => { i.src = url; }; big.src = url; } });
+  view.querySelector('[data-a=ask]')?.setAttribute('aria-pressed', s.turn?.occasion === 'ask');
   view.querySelectorAll('[data-a=occasion]').forEach(b => b.setAttribute('aria-pressed', s.turn?.occasion === b.dataset.v));
 };
 const paintSheet = () => { fillDialog('sheet', V.sheet()); W.showcase.mount(); };
@@ -85,6 +86,8 @@ const act = {
     const t = { occasion: v, at: 0, ...W.options(v, s.day) };
     W.set({ turn: t }); if (t.options.length) choose(W.pick(t.options[0]));
   },
+  ask() { $('ask-err').textContent = ''; $('ask').showModal(); $('look').select(); },
+  look(v) { $('look').value = v; $('ask-form').requestSubmit(); },
   turn(n) {
     const t = s.turn, size = t.options.length, at = (t.at + +n + size) % size;
     W.set({ turn: { ...t, at } }); choose(W.pick(t.options[at]));
@@ -138,6 +141,20 @@ addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (b) return act[b.dataset.a](b.dataset.v, b);
   if (e.target.id === 'item' || e.target.id === 'sheet') e.target.close();
 });
+
+/* Stylist: describe a look, get outfits from your own clothes, step through them like any ideas */
+$('ask-form').onsubmit = async e => {
+  e.preventDefault();
+  const look = $('look').value.trim(), go = $('ask-go'), day = s.day; if (!look || go.disabled) return;
+  go.disabled = true; go.textContent = 'Choosing…'; $('ask-err').textContent = '';
+  try {
+    const r = await W.store.stylist(look), options = r.options.filter(o => W.SLOTS.every(c => s.items[o[c]]));
+    if (!options.length) throw new Error('Your clothes changed meanwhile. Ask again.');
+    if (!$('ask').open || s.day !== day) return; // closed while it was thinking
+    $('ask').close(); W.set({ turn: { occasion: 'ask', at: 0, options, note: r.note } }); choose(W.pick(options[0]));
+  } catch (err) { $('ask-err').textContent = err instanceof TypeError ? 'You need a connection to ask for a look.' : err.message; }
+  finally { go.disabled = false; go.textContent = 'Find outfits'; }
+};
 
 /* Uploads: choosing the photos is the only step. File name = item name. */
 const upload = async (cat, files) => {
